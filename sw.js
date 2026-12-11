@@ -1,15 +1,15 @@
-const cacheName = 'ala20-v0.1.1'
+const cacheName = 'ala20-v0.1.2';
 
 const AssetsToCache = [
   './',
   './index.html',
-    
+
   './css/style.css',
-    
+
   './js/data.js',
   './js/script.js',
   './js/snapdom.mjs',
-    
+
   './fonts/Caveat/Caveat-Regular.woff2',
   './fonts/Caveat/Caveat-Medium.woff2',
   './fonts/Caveat/Caveat-SemiBold.woff2',
@@ -36,44 +36,41 @@ const AssetsToCache = [
   './images/transcriptOfGradesFull.webp',
 
   './manifest.json',
-      
-  './sw.js'
-]
 
+  './sw.js',
+];
 
-self.addEventListener('install', (event) => {
-    async function installServiceWorker() {
-        const cache = await caches.open(cacheName)
-        await cache.addAll(AssetsToCache)
-        console.log('The files were stored in the Cache')
-        await self.skipWaiting()
-    }
-    event.waitUntil(installServiceWorker())
-})
+self.addEventListener('install', event => {
+  async function installServiceWorker() {
+    const cache = await caches.open(cacheName);
+    await cache.addAll(AssetsToCache);
+    console.log('The files were stored in the Cache');
+    await self.skipWaiting();
+  }
+  event.waitUntil(installServiceWorker());
+});
 
-
-self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys().then(async (cacheNames) => {
-            for (const cache of cacheNames) {
-                if (cache !== cacheName) {
-                    await caches.delete(cache)
-                    console.log('The old cache has been deleted:', cache)
-                }
-            }
-            await self.clients.claim()
-        })
-    )
-})
-
-
-self.addEventListener('fetch', (event) => {
-    async function handleFetch() {
-        const cachedResponse = await caches.match(event.request)
-        if (cachedResponse) {
-            return cachedResponse
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys().then(async cacheNames => {
+      for (const cache of cacheNames) {
+        if (cache !== cacheName) {
+          await caches.delete(cache);
+          console.log('The old cache has been deleted:', cache);
         }
-        return fetch(event.request)
+      }
+      await self.clients.claim();
+    }),
+  );
+});
+
+self.addEventListener('fetch', event => {
+  async function handleFetch() {
+    const cachedResponse = await caches.match(event.request);
+    if (cachedResponse) {
+      return cachedResponse;
     }
-    event.respondWith(handleFetch())
-})
+    return fetch(event.request);
+  }
+  event.respondWith(handleFetch());
+});
